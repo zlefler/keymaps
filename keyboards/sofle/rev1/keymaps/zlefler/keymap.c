@@ -21,7 +21,7 @@ const uint16_t PROGMEM kl_combo[]   = {KC_K, KC_L, COMBO_END};
 const uint16_t PROGMEM win_combo[]  = {KC_9, KC_0, KC_MINS, COMBO_END};
 const uint16_t PROGMEM game_combo[] = {KC_DOT, KC_SLSH, KC_PGUP, COMBO_END};
 const uint16_t PROGMEM eq_combo[]   = {KC_0, KC_MINS, COMBO_END};
-
+// red   blue    white.        equals red, parens/braces yellow
 
 combo_t key_combos[] = {
     COMBO(kl_combo,   KC_ENT),
@@ -34,7 +34,7 @@ combo_t key_combos[] = {
 enum custom_keycodes {
     CK_OSMOD = SAFE_RANGE,
 };
-
+// blue. green.           blue, orange, blue *(red) orange
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case CK_OSMOD: // allows raised semicolon to work as ctrl+shift when on windows layer
@@ -121,7 +121,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *            `----------------------------------'           '------''---------------------------'
  */
 [_RAISE] = LAYOUT(
-  RGB_TOG,  RGB_MOD, RGB_HUI, RGB_SAI, RGB_VAI, _______,                            _______, _______, _______, _______, _______, QK_BOOT,
+  UG_TOGG,  UG_NEXT, UG_HUEU, UG_SATU, UG_VALU, _______,                            _______, _______, _______, _______, _______, QK_BOOT,
   _______,  _______, KC_VOLD, KC_VOLU, KC_MUTE, _______,                            KC_PGUP, KC_HOME, KC_UP,   KC_END,  _______, _______,
   _______,  _______, _______, _______, KC_MPRV, KC_MNXT,                            KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, CK_OSMOD,  _______,
   _______,  _______, _______, _______, KC_MPLY, _______, _______,          _______, _______, C(S(KC_TAB)), C(KC_TAB), _______, _______, _______,
@@ -157,11 +157,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 // --- Encoders ---
 #if defined(ENCODER_MAP_ENABLE)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [_QWERTY]  = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(KC_WH_U, KC_WH_D) },
-    [_LOWER]   = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(KC_WH_U, KC_WH_D) },
-    [_RAISE]   = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(KC_WH_U, KC_WH_D) },
-    [_WINDOWS] = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(KC_WH_U, KC_WH_D) },
-    [_GAMING]  = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(KC_WH_U, KC_WH_D) },
+    [_QWERTY]  = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
+    [_LOWER]   = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
+    [_RAISE]   = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
+    [_WINDOWS] = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
+    [_GAMING]  = { ENCODER_CCW_CW(KC_VOLU, KC_VOLD), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
 };
 #endif
 
@@ -178,7 +178,7 @@ oled_rotation_t oled_init_user(oled_rotation_t rotation) {
 static void render_layer_name(void) {
     switch (get_highest_layer(layer_state)) {
         case _QWERTY:
-            oled_write_ln_P(PSTR("base"), false);
+            oled_write_ln_P(PSTR("MAC"), false);
             break;
         case _LOWER:
             oled_write_ln_P(PSTR("lower"), false);
@@ -187,10 +187,10 @@ static void render_layer_name(void) {
             oled_write_ln_P(PSTR("raise"), false);
             break;
         case _WINDOWS:
-            oled_write_ln_P(PSTR("windows"), false);
+            oled_write_ln_P(PSTR("WIN"), false);
             break;
         case _GAMING:
-            oled_write_ln_P(PSTR("gaming"), false);
+            oled_write_ln_P(PSTR("GAME"), false);
             break;
         default:
             oled_write_ln_P(PSTR("???"), false);
