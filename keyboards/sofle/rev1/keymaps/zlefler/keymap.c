@@ -33,10 +33,75 @@ combo_t key_combos[] = {
 
 enum custom_keycodes {
     CK_OSMOD = SAFE_RANGE,
+    CK_FXNX,  // jump to next rgb effect family
+    CK_FXPV,  // jump to previous rgb effect family
 };
+
+#ifdef RGBLIGHT_ENABLE
+// UG_NEXT steps one mode at a time, and the 10 enabled effects expand to 42 modes
+// (static gradient alone is 10 near-identical neighbours). These jump between the
+// first mode of each effect instead, so browsing takes 10 presses rather than 42.
+static const uint8_t rgb_families[] = {
+    RGBLIGHT_MODE_STATIC_LIGHT,
+#    ifdef RGBLIGHT_EFFECT_BREATHING
+    RGBLIGHT_MODE_BREATHING,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_RAINBOW_MOOD
+    RGBLIGHT_MODE_RAINBOW_MOOD,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_RAINBOW_SWIRL
+    RGBLIGHT_MODE_RAINBOW_SWIRL,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_SNAKE
+    RGBLIGHT_MODE_SNAKE,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_KNIGHT
+    RGBLIGHT_MODE_KNIGHT,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_CHRISTMAS
+    RGBLIGHT_MODE_CHRISTMAS,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_STATIC_GRADIENT
+    RGBLIGHT_MODE_STATIC_GRADIENT,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_RGB_TEST
+    RGBLIGHT_MODE_RGB_TEST,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_ALTERNATING
+    RGBLIGHT_MODE_ALTERNATING,
+#    endif
+#    ifdef RGBLIGHT_EFFECT_TWINKLE
+    RGBLIGHT_MODE_TWINKLE,
+#    endif
+};
+#    define RGB_FAMILY_COUNT (sizeof(rgb_families) / sizeof(rgb_families[0]))
+
+static void rgb_family_step(bool forward) {
+    uint8_t mode = rgblight_get_mode();
+    uint8_t idx  = 0;
+    // the current family is the last base mode that is still <= the current mode
+    for (uint8_t i = 0; i < RGB_FAMILY_COUNT; i++) {
+        if (rgb_families[i] <= mode) {
+            idx = i;
+        }
+    }
+    idx = forward ? (idx + 1) % RGB_FAMILY_COUNT
+                  : (idx + RGB_FAMILY_COUNT - 1) % RGB_FAMILY_COUNT;
+    rgblight_mode(rgb_families[idx]);
+}
+#endif
+
 // blue. green.           blue, orange, blue *(red) orange
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
+#ifdef RGBLIGHT_ENABLE
+        case CK_FXNX:
+            if (record->event.pressed) rgb_family_step(true);
+            return false;
+        case CK_FXPV:
+            if (record->event.pressed) rgb_family_step(false);
+            return false;
+#endif
         case CK_OSMOD: // allows raised semicolon to work as ctrl+shift when on windows layer
             if (record->event.pressed) {
                 if (IS_LAYER_ON(_WINDOWS)) {
@@ -107,23 +172,24 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 
 /*
- * RAISE — media on left, navigation on right
+ * RAISE — RGB + media on left, navigation on right
+ * Top two rows are RGB: "up" variants on the number row, "down" variants directly below.
  * ,-----------------------------------------.                    ,-----------------------------------------.
- * |RGBtog|RGBmod|RGBhue|RGBsat|RGBval|      |                    |      |      |      |      |      | BOOT |
+ * |RGBtog|Mode+ |Hue+  |Sat+  |Val+  |Spd+  |                    |      |      |      |      |      | BOOT |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      |      |VolDn |VolUp | Mute |      |                    | PgUp | Home |  Up  | End  |      |      |
+ * |      |Mode- |Hue-  |Sat-  |Val-  |Spd-  |                    | PgUp | Home |  Up  | End  |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Prev | Next | Stop | Play |      |-------.    ,-------|PgDn  | Left | Down |Right | Del  |      |
+ * |      |Fam-  |Fam+  |      | Prev | Next |-------.    ,-------|PgDn  | Left | Down |Right |OSMod |      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |      |      |      |      |      |      |-------|    |-------|      |CS-Tab| C-Tab|      |      |      |
+ * |      |      |      |      | Play |      |-------|    |-------|      |CS-Tab| C-Tab|      |      |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            |      |      |      |      |/       /         \      \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_RAISE] = LAYOUT(
-  UG_TOGG,  UG_NEXT, UG_HUEU, UG_SATU, UG_VALU, _______,                            _______, _______, _______, _______, _______, QK_BOOT,
-  _______,  _______, KC_VOLD, KC_VOLU, KC_MUTE, _______,                            KC_PGUP, KC_HOME, KC_UP,   KC_END,  _______, _______,
-  _______,  _______, _______, _______, KC_MPRV, KC_MNXT,                            KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, CK_OSMOD,  _______,
+  UG_TOGG,  UG_NEXT, UG_HUEU, UG_SATU, UG_VALU, UG_SPDU,                            _______, _______, _______, _______, _______, QK_BOOT,
+  _______,  UG_PREV, UG_HUED, UG_SATD, UG_VALD, UG_SPDD,                            KC_PGUP, KC_HOME, KC_UP,   KC_END,  _______, _______,
+  _______,  CK_FXPV, CK_FXNX, _______, KC_MPRV, KC_MNXT,                            KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, CK_OSMOD,  _______,
   _______,  _______, _______, _______, KC_MPLY, _______, _______,          _______, _______, C(S(KC_TAB)), C(KC_TAB), _______, _______, _______,
                       _______, _______, _______, _______, _______,          _______, _______, _______, _______, _______
 ),
