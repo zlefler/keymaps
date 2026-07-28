@@ -6,7 +6,7 @@
 
 #include QMK_KEYBOARD_H
 
-#include "moon.h"
+#include "right_anim.h"
 
 enum sofle_layers {
     _QWERTY,
@@ -263,20 +263,6 @@ static void render_layer_name(void) {
     }
 }
 
-// moon animation - rotate 270
-static int c_frame = 0;
-bool first_render = true;
-static void render_moon_anim(void) {
-    
-    if (first_render) {
-        oled_write_raw_P( frame, ANIM_SIZE);
-        first_render = 0;
-    } else {
-        change_frame_bytewise(c_frame);
-    }
-    c_frame = c_frame+1 > IDLE_FRAMES ? 0 : c_frame+1;
-}
-
 bool oled_task_user(void) {
     if (last_input_activity_elapsed() > OLED_TIMEOUT){
         oled_off();
@@ -287,7 +273,7 @@ bool oled_task_user(void) {
         render_layer_name();
     } else {
         // render_bongo_cat();
-        render_moon_anim();
+        render_right_anim();
     }
     return false;
 }

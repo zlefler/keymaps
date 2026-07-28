@@ -5,6 +5,7 @@ BOOTLOADER = atmel-dfu
 OLED_ENABLE = yes
 # WPM_ENABLE = yes
 # SRC += bongo_cat.c
+SRC += right_anim.c
 RGBLIGHT_ENABLE = yes
 RGBLIGHT_LIMIT_VAL = 120
 CAPS_WORD_ENABLE = yes
